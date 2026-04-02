@@ -1,0 +1,2389 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JS Cheat Sheet - Mémo Complet JavaScript</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&family=Space+Mono:wght@400;700&family=Archivo+Black&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0e27;
+            --bg-secondary: #151932;
+            --bg-tertiary: #1e2342;
+            --bg-code: #0d1117;
+            --accent-cyan: #00f0ff;
+            --accent-magenta: #ff006e;
+            --accent-yellow: #ffbe0b;
+            --accent-green: #06ffa5;
+            --text-primary: #e5e5e5;
+            --text-secondary: #9ca3af;
+            --text-dim: #6b7280;
+            --border: #2d3455;
+            --shadow: rgba(0, 240, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Space Mono', monospace;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Animated background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(0, 240, 255, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(255, 0, 110, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 40% 20%, rgba(255, 190, 11, 0.03) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header */
+        header {
+            padding: 60px 0 40px;
+            text-align: center;
+            position: relative;
+        }
+
+        h1 {
+            font-family: 'Archivo Black', sans-serif;
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            background: linear-gradient(135deg, var(--accent-cyan) 0%, var(--accent-magenta) 50%, var(--accent-yellow) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 15px;
+            letter-spacing: -0.02em;
+            text-transform: uppercase;
+            animation: glow 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from {
+                filter: drop-shadow(0 0 20px rgba(0, 240, 255, 0.3));
+            }
+            to {
+                filter: drop-shadow(0 0 40px rgba(255, 0, 110, 0.4));
+            }
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+            letter-spacing: 0.05em;
+        }
+
+        /* Search bar */
+        .search-container {
+            max-width: 600px;
+            margin: 40px auto;
+            position: relative;
+        }
+
+        #searchInput {
+            width: 100%;
+            padding: 18px 25px;
+            background: var(--bg-secondary);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        #searchInput:focus {
+            outline: none;
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 0 4px rgba(0, 240, 255, 0.1);
+        }
+
+        #searchInput::placeholder {
+            color: var(--text-dim);
+        }
+
+        /* Advanced mode toggle */
+        .mode-toggle {
+            max-width: 600px;
+            margin: -20px auto 30px;
+            padding: 0 20px;
+            text-align: center;
+        }
+
+        .toggle-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            user-select: none;
+            padding: 8px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: rgba(21, 25, 50, 0.55);
+        }
+
+        .toggle-label input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--accent-green);
+        }
+
+        .advanced-extra {
+            display: block;
+            color: var(--text-dim);
+            font-size: 0.88rem;
+            margin: -6px 0 12px;
+            line-height: 1.5;
+        }
+
+        body.advanced-mode-off .advanced-extra {
+            display: none;
+        }
+
+        /* Navigation */
+        nav {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 50px;
+            padding: 0 20px;
+        }
+
+        .nav-btn {
+            padding: 12px 24px;
+            background: var(--bg-secondary);
+            border: 2px solid var(--border);
+            color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .nav-btn:hover {
+            background: var(--bg-tertiary);
+            border-color: var(--accent-cyan);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px var(--shadow);
+        }
+
+        .nav-btn.active {
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-magenta));
+            border-color: transparent;
+            color: var(--bg-primary);
+        }
+
+        /* Category sections */
+        .category {
+            margin-bottom: 60px;
+            animation: fadeIn 0.6s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .category.hidden {
+            display: none;
+        }
+
+        .category-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid var(--border);
+        }
+
+        .category-icon {
+            font-size: 2rem;
+            filter: drop-shadow(0 0 10px currentColor);
+        }
+
+        .category-title {
+            font-family: 'Archivo Black', sans-serif;
+            font-size: 2rem;
+            text-transform: uppercase;
+            letter-spacing: -0.02em;
+        }
+
+        /* Code cards */
+        .code-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+        }
+
+        .code-card {
+            background: var(--bg-secondary);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .code-card:hover {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 8px 24px var(--shadow);
+            transform: translateY(-4px);
+        }
+
+        .code-card-header {
+            background: var(--bg-tertiary);
+            padding: 15px 20px;
+            border-bottom: 2px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .code-card-title {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 800;
+            font-size: 1rem;
+            color: var(--accent-cyan);
+            text-transform: uppercase;
+        }
+
+        .copy-btn {
+            background: transparent;
+            border: 1px solid var(--accent-cyan);
+            color: var(--accent-cyan);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .copy-btn:hover {
+            background: var(--accent-cyan);
+            color: var(--bg-primary);
+        }
+
+        .code-card-body {
+            padding: 20px;
+        }
+
+        .code-description {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        pre {
+            background: var(--bg-code);
+            padding: 18px;
+            border-radius: 8px;
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            line-height: 1.6;
+        }
+
+        code {
+            color: var(--text-primary);
+        }
+
+        /* Syntax highlighting */
+        .keyword { color: var(--accent-magenta); font-weight: 600; }
+        .string { color: var(--accent-green); }
+        .comment { color: var(--text-dim); font-style: italic; }
+        .number { color: var(--accent-yellow); }
+        .function { color: var(--accent-cyan); }
+
+        /* Try it section */
+        .try-it {
+            background: var(--bg-tertiary);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border-left: 4px solid var(--accent-green);
+        }
+
+        .try-it-title {
+            font-weight: 700;
+            color: var(--accent-green);
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+
+        .try-it input,
+        .try-it button {
+            padding: 10px 15px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+        }
+
+        .try-it input {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+        .try-it button {
+            background: var(--accent-green);
+            color: var(--bg-primary);
+            border: none;
+            cursor: pointer;
+            font-weight: 700;
+            width: 100%;
+            transition: all 0.2s;
+        }
+
+        .try-it button:hover {
+            transform: scale(1.02);
+            box-shadow: 0 4px 12px rgba(6, 255, 165, 0.3);
+        }
+
+        .try-it-result {
+            background: var(--bg-code);
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 10px;
+            border: 1px solid var(--border);
+            min-height: 40px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+        }
+
+        .try-it textarea {
+            padding: 12px 15px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            width: 100%;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            margin-bottom: 10px;
+            min-height: 170px;
+            resize: vertical;
+        }
+
+        .js-lab-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .js-lab-actions button {
+            flex: 1 1 140px;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-dim);
+            font-size: 0.9rem;
+            border-top: 2px solid var(--border);
+            margin-top: 80px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .code-grid {
+                grid-template-columns: 1fr;
+            }
+
+            nav {
+                gap: 8px;
+            }
+
+            .nav-btn {
+                padding: 10px 16px;
+                font-size: 0.8rem;
+            }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 12px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent-cyan);
+            border-radius: 6px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-magenta);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>JS CHEAT SHEET</h1>
+            <p class="subtitle">→ Mémo complet JavaScript pour développeurs pressés</p>
+        </header>
+
+        <div class="search-container">
+            <input type="text" id="searchInput" placeholder="🔍 Rechercher... (ex: map, async, DOM)">
+        </div>
+
+        <div class="mode-toggle">
+            <label class="toggle-label">
+                <input type="checkbox" id="advancedModeToggle" checked>
+                Mode avancé : cas réels
+            </label>
+        </div>
+
+        <nav>
+            <button class="nav-btn active" data-category="all" onclick="filterCategory('all')">Tout</button>
+            <button class="nav-btn" data-category="basics" onclick="filterCategory('basics')">Bases</button>
+            <button class="nav-btn" data-category="arrays" onclick="filterCategory('arrays')">Tableaux</button>
+            <button class="nav-btn" data-category="objects" onclick="filterCategory('objects')">Objets</button>
+            <button class="nav-btn" data-category="functions" onclick="filterCategory('functions')">Fonctions</button>
+            <button class="nav-btn" data-category="async" onclick="filterCategory('async')">Async</button>
+            <button class="nav-btn" data-category="dom" onclick="filterCategory('dom')">DOM</button>
+            <button class="nav-btn" data-category="advanced" onclick="filterCategory('advanced')">Avancé</button>
+        </nav>
+
+        <!-- BASICS -->
+        <section class="category" data-category="basics">
+            <div class="category-header">
+                <span class="category-icon" style="color: var(--accent-yellow)">📦</span>
+                <h2 class="category-title">Les Bases</h2>
+            </div>
+            <div class="code-grid">
+                <div class="code-card">
+                    <div class="code-card-header">
+                        <div class="code-card-title">Variables</div>
+                        <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                    </div>
+                    <div class="code-card-body">
+                        <p class="code-description">3 façons de déclarer des variables avec leurs différences</p>
+                        <pre><code><span class="comment">// let - variable modifiable, scope bloc</span>
+<span class="keyword">let</span> nom = <span class="string">'Aymeric'</span>;
+nom = <span class="string">'John'</span>; <span class="comment">// ✅ OK</span>
+
+<span class="comment">// const - constante, scope bloc</span>
+<span class="keyword">const</span> age = <span class="number">25</span>;
+age = <span class="number">26</span>; <span class="comment">// ❌ Erreur</span>
+
+<span class="comment">// var - ancienne syntaxe (à éviter)</span>
+<span class="keyword">var</span> ville = <span class="string">'Paris'</span>;</code></pre>
+                    </div>
+                </div>
+
+                <div class="code-card">
+                    <div class="code-card-header">
+                        <div class="code-card-title">Types de données</div>
+                        <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                    </div>
+                    <div class="code-card-body">
+                        <p class="code-description">Les 7 types primitifs + objets</p>
+                        <pre><code><span class="comment">// Primitifs</span>
+<span class="keyword">let</span> str = <span class="string">'texte'</span>;        <span class="comment">// String</span>
+<span class="keyword">let</span> num = <span class="number">42</span>;             <span class="comment">// Number</span>
+<span class="keyword">let</span> bool = <span class="keyword">true</span>;         <span class="comment">// Boolean</span>
+<span class="keyword">let</span> undef;                <span class="comment">// undefined</span>
+<span class="keyword">let</span> vide = <span class="keyword">null</span>;        <span class="comment">// null</span>
+<span class="keyword">let</span> sym = Symbol(<span class="string">'id'</span>);  <span class="comment">// Symbol</span>
+<span class="keyword">let</span> big = <span class="number">9007199254740991n</span>; <span class="comment">// BigInt</span>
+
+<span class="comment">// Objets</span>
+<span class="keyword">let</span> obj = { clé: <span class="string">'valeur'</span> };
+<span class="keyword">let</span> arr = [<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>];</code></pre>
+                    </div>
+                </div>
+
+                <div class="code-card">
+                    <div class="code-card-header">
+                        <div class="code-card-title">Opérateurs</div>
+                        <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                    </div>
+                    <div class="code-card-body">
+                        <p class="code-description">Arithmétiques, comparaison et logiques</p>
+                        <pre><code><span class="comment">// Arithmétiques</span>
++ - * / % **  <span class="comment">// + - × ÷ modulo puissance</span>
+++ --         <span class="comment">// Incrémentation/Décrémentation</span>
+
+<span class="comment">// Comparaison</span>
+== !=  <span class="comment">// Égalité faible</span>
+=== !== <span class="comment">// Égalité stricte (recommandé)</span>
+&lt; &gt; &lt;= &gt;=
+
+<span class="comment">// Logiques</span>
+&& || !  <span class="comment">// ET, OU, NON</span></code></pre>
+                    </div>
+                </div>
+
+                <div class="code-card">
+                    <div class="code-card-header">
+                        <div class="code-card-title">Template Literals</div>
+                        <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                    </div>
+                    <div class="code-card-body">
+                        <p class="code-description">Chaînes modernes avec interpolation</p>
+                        <pre><code><span class="keyword">const</span> nom = <span class="string">'Aymeric'</span>;
+<span class="keyword">const</span> age = <span class="number">25</span>;
+
+<span class="comment">// Ancien style</span>
+<span class="keyword">const</span> msg1 = <span class="string">'Je suis '</span> + nom + <span class="string">' et j\'ai '</span> + age + <span class="string">' ans'</span>;
+
+<span class="comment">// Template literals (moderne)</span>
+<span class="keyword">const</span> msg2 = <span class="string">`Je suis ${nom} et j'ai ${age} ans`</span>;
+
+<span class="comment">// Multi-lignes</span>
+<span class="keyword">const</span> html = <span class="string">`
+  &lt;div&gt;
+    &lt;h1&gt;${nom}&lt;/h1&gt;
+  &lt;/div&gt;
+`</span>;</code></pre>
+                    </div>
+                </div>
+
+                <div class="code-card">
+                    <div class="code-card-header">
+                        <div class="code-card-title">Conditions</div>
+                        <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                    </div>
+                    <div class="code-card-body">
+                        <p class="code-description">if/else, ternaire et switch</p>
+                        <pre><code><span class="comment">// if/else</span>
+<span class="keyword">if</span> (age &gt;= <span class="number">18</span>) {
+  console.log(<span class="string">'Majeur'</span>);
+} <span class="keyword">else</span> {
+  console.log(<span class="string">'Mineur'</span>);
+}
+
+<span class="comment">// Ternaire (court)</span>
+<span class="keyword">const</span> statut = age &gt;= <span class="number">18</span> ? <span class="string">'Majeur'</span> : <span class="string">'Mineur'</span>;
+
+<span class="comment">// Switch</span>
+<span class="keyword">switch</span>(jour) {
+  <span class="keyword">case</span> <span class="string">'lundi'</span>:
+    console.log(<span class="string">'Début de semaine'</span>);
+    <span class="keyword">break</span>;
+  <span class="keyword">default</span>:
+    console.log(<span class="string">'Autre jour'</span>);
+}</code></pre>
+                    </div>
+                </div>
+
+                <div class="code-card">
+                    <div class="code-card-header">
+                        <div class="code-card-title">Boucles</div>
+                        <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                    </div>
+                    <div class="code-card-body">
+                        <p class="code-description">for, while, for...of, for...in</p>
+                        <pre><code><span class="comment">// for classique</span>
+<span class="keyword">for</span> (<span class="keyword">let</span> i = <span class="number">0</span>; i &lt; <span class="number">5</span>; i++) {
+  console.log(i);
+}
+
+<span class="comment">// while</span>
+<span class="keyword">while</span> (condition) {
+  <span class="comment">// code</span>
+}
+
+<span class="comment">// for...of (tableaux)</span>
+<span class="keyword">for</span> (<span class="keyword">const</span> item <span class="keyword">of</span> array) {
+  console.log(item);
+}
+
+<span class="comment">// for...in (objets)</span>
+<span class="keyword">for</span> (<span class="keyword">const</span> key <span class="keyword">in</span> objet) {
+  console.log(key, objet[key]);
+}</code></pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ARRAYS -->
+        <section class="category" data-category="arrays">
+            <div class="category-header">
+                <span class="category-icon" style="color: var(--accent-green)">🔢</span>
+                <h2 class="category-title">Tableaux (Arrays)</h2>
+            </div>
+            <div class="code-grid">
+                <div class="code-card">
+                    <div class="code-card-header">
+                        <div class="code-card-title">Création & Accès</div>
+                        <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                    </div>
+                    <div class="code-card-body">
+                        <p class="code-description">Créer et accéder aux éléments</p>
+                        <pre><code><span class="comment">// Création</span>
+<span class="keyword">const</span> fruits = [<span class="string">'🍎'</span>, <span class="string">'🍌'</span>, <span class="string">'🍊'</span>];
+<span class="keyword">const</span> numbers = <span class="keyword">new</span> Array(<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>);
+
+<span class="comment">// Accès</span>
+fruits[<span class="number">0</span>]  <span class="comment">// '🍎'</span>
+fruits[<span class="number">-1</span>] <span class="comment">// undefined (pas comme Python)</span>
+fruits.at(<span class="number">-1</span>) <span class="comment">// '🍊' (dernier élément)</span>
+
+<span class="comment">// Propriétés</span>
+fruits.length <span class="comment">// 3</span></code></pre>
+                    </div>
+                </div>
+
+                <div class="code-card">
+                    <div class="code-card-header">
+                        <div class="code-card-title">Ajouter / Retirer</div>
+                        <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                    </div>
+                    <div class="code-card-body">
+                        <p class="code-description">Modifier les tableaux</p>
+                        <pre><code><span class="keyword">let</span> arr = [<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>];
+
+<span class="comment">// Fin du tableau</span>
+arr.<span class="function">push</span>(<span class="number">4</span>);      <span class="comment">// [1,2,3,4] - ajoute</span>
+arr.<span class="function">pop</span>();         <span class="comment">// [1,2,3] - retire dernier</span>
+
+<span class="comment">// Début du tableau</span>
+arr.<span class="function">unshift</span>(<span class="number">0</span>);   <span class="comment">// [0,1,2,3] - ajoute</span>
+arr.<span class="function">shift</span>();      <span class="comment">// [1,2,3] - retire premier</span>
+
+<span class="comment">// Au milieu</span>
+arr.<span class="function">splice</span>(<span class="number">1</span>, <span class="number">0</span>, <span class="string">'X'</span>); <span class="comment">// [1,'X',2,3] - insert</span>
+arr.<span class="function">splice</span>(<span class="number">1</span>, <span class="number">1</span>);      <span class="comment">// [1,2,3] - supprime</span></code></pre>
+                    </div>
+                </div>
+
+                <div class="code-card">
+                    <div class="code-card-header">
+                        <div class="code-card-title">map() - Transformer</div>
+                        <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                    </div>
+                    <div class="code-card-body">
+                        <p class="code-description">Crée un nouveau tableau transformé</p>
+                        <pre><code><span class="keyword">const</span> numbers = [<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>, <span class="number">4</span>];
+
+<span class="comment">// Doubler chaque nombre</span>
+<span class="keyword">const</span> doubled = numbers.<span class="function">map</span>(n =&gt; n * <span class="number">2</span>);
+<span class="comment">// [2, 4, 6, 8]</span>
+
+<span class="comment">// Transformer objets</span>
+<span class="keyword">const</span> users = [
+  { nom: <span class="string">'Bob'</span>, age: <span class="number">25</span> },
+  { nom: <span class="string">'Alice'</span>, age: <span class="number">30</span> }
+];
+<span class="keyword">const</span> noms = users.<span class="function">map</span>(u =&gt; u.nom);
+<span class="comment">// ['Bob', 'Alice']</span></code></pre>
+                        <div class="try-it">
+                            <div class="try-it-title">💡 Essaie :</div>
+                            <input type="text" id="mapInput" placeholder="Entre des nombres: 1,2,3,4" value="1,2,3,4">
+                            <button onclick="tryMap()">Doubler avec map()</button>
+                            <div class="try-it-result" id="mapResult"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="code-card">
+                    <div class="code-card-header">
+                        <div class="code-card-title">filter() - Filtrer</div>
+                        <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                    </div>
+                    <div class="code-card-body">
+                        <p class="code-description">Garde seulement les éléments qui passent le test</p>
+                        <pre><code><span class="keyword">const</span> numbers = [<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>, <span class="number">4</span>, <span class="number">5</span>, <span class="number">6</span>];
+
+<span class="comment">// Garder les pairs</span>
+<span class="keyword">const</span> pairs = numbers.<span class="function">filter</span>(n =&gt; n % <span class="number">2</span> === <span class="number">0</span>);
+<span class="comment">// [2, 4, 6]</span>
+
+<span class="comment">// Filtrer par âge</span>
+<span class="keyword">const</span> users = [
+  { nom: <span class="string">'Bob'</span>, age: <span class="number">17</span> },
+  { nom: <span class="string">'Alice'</span>, age: <span class="number">25</span> }
+];
+<span class="keyword">const</span> majeurs = users.<span class="function">filter</span>(u =&gt; u.age &gt;= <span class="number">18</span>);
+<span class="comment">// [{ nom: 'Alice', age: 25 }]</span></code></pre>
+                    </div>
+                </div>
+
+                <div class="code-card">
+                    <div class="code-card-header">
+                        <div class="code-card-title">reduce() - Réduire</div>
+                        <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                    </div>
+                    <div class="code-card-body">
+                        <p class="code-description">Réduit le tableau à une seule valeur</p>
+                        <pre><code><span class="keyword">const</span> numbers = [<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>, <span class="number">4</span>];
+
+<span class="comment">// Somme</span>
+<span class="keyword">const</span> sum = numbers.<span class="function">reduce</span>((acc, n) =&gt; acc + n, <span class="number">0</span>);
+<span class="comment">// 10</span>
+
+<span class="comment">// Maximum</span>
+<span class="keyword">const</span> max = numbers.<span class="function">reduce</span>((max, n) =&gt; 
+  n &gt; max ? n : max
+);
+
+<span class="comment">// Compter occurrences</span>
+<span class="keyword">const</span> fruits = [<span class="string">'🍎'</span>, <span class="string">'🍌'</span>, <span class="string">'🍎'</span>, <span class="string">'🍊'</span>, <span class="string">'🍎'</span>];
+<span class="keyword">const</span> count = fruits.<span class="function">reduce</span>((acc, f) =&gt; {
+  acc[f] = (acc[f] || <span class="number">0</span>) + <span class="number">1</span>;
+  <span class="keyword">return</span> acc;
+}, {});
+<span class="comment">// { '🍎': 3, '🍌': 1, '🍊': 1 }</span></code></pre>
+                    </div>
+                </div>
+
+                <div class="code-card">
+                    <div class="code-card-header">
+                        <div class="code-card-title">find() & findIndex()</div>
+                        <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                    </div>
+                    <div class="code-card-body">
+                        <p class="code-description">Trouver un élément ou son index</p>
+                        <pre><code><span class="keyword">const</span> users = [
+  { id: <span class="number">1</span>, nom: <span class="string">'Bob'</span> },
+  { id: <span class="number">2</span>, nom: <span class="string">'Alice'</span> },
+  { id: <span class="number">3</span>, nom: <span class="string">'Charlie'</span> }
+];
+
+<span class="comment">// Trouver l'élément</span>
+<span class="keyword">const</span> user = users.<span class="function">find</span>(u =&gt; u.id === <span class="number">2</span>);
+<span class="comment">// { id: 2, nom: 'Alice' }</span>
+
+<span class="comment">// Trouver l'index</span>
+<span class="keyword">const</span> index = users.<span class="function">findIndex</span>(u =&gt; u.id === <span class="number">2</span>);
+<span class="comment">// 1</span>
+
+<span class="comment">// Si pas trouvé</span>
+users.<span class="function">find</span>(u =&gt; u.id === <span class="number">99</span>) <span class="comment">// undefined</span>
+users.<span class="function">findIndex</span>(u =&gt; u.id === <span class="number">99</span>) <span class="comment">// -1</span></code></pre>
+                    </div>
+                </div>
+
+                <div class="code-card">
+                    <div class="code-card-header">
+                        <div class="code-card-title">forEach() - Itérer</div>
+                        <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                    </div>
+                    <div class="code-card-body">
+                        <p class="code-description">Exécute une fonction sur chaque élément</p>
+                        <pre><code><span class="keyword">const</span> fruits = [<span class="string">'🍎'</span>, <span class="string">'🍌'</span>, <span class="string">'🍊'</span>];
+
+<span class="comment">// Avec index</span>
+fruits.<span class="function">forEach</span>((fruit, index) =&gt; {
+  console.log(<span class="string">`${index}: ${fruit}`</span>);
+});
+<span class="comment">// 0: 🍎</span>
+<span class="comment">// 1: 🍌</span>
+<span class="comment">// 2: 🍊</span>
+
+<span class="comment">// ⚠️ forEach ne retourne rien</span>
+<span class="comment">// Utilise map() si besoin d'un nouveau tableau</span></code></pre>
+                    </div>
+                </div>
+
+                <div class="code-card">
+                    <div class="code-card-header">
+                        <div class="code-card-title">Autres méthodes</div>
+                        <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                    </div>
+                    <div class="code-card-body">
+                        <p class="code-description">Méthodes utiles complémentaires</p>
+                        <pre><code><span class="keyword">const</span> arr = [<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>, <span class="number">4</span>, <span class="number">5</span>];
+
+<span class="comment">// Vérifications</span>
+arr.<span class="function">includes</span>(<span class="number">3</span>)      <span class="comment">// true</span>
+arr.<span class="function">some</span>(n =&gt; n &gt; <span class="number">4</span>) <span class="comment">// true - au moins 1</span>
+arr.<span class="function">every</span>(n =&gt; n &gt; <span class="number">0</span>) <span class="comment">// true - tous</span>
+
+<span class="comment">// Transformation</span>
+arr.<span class="function">join</span>(<span class="string">'-'</span>)        <span class="comment">// '1-2-3-4-5'</span>
+arr.<span class="function">reverse</span>()        <span class="comment">// [5,4,3,2,1] ⚠️ mute</span>
+arr.<span class="function">sort</span>()           <span class="comment">// Trie (⚠️ alphabétique)</span>
+arr.<span class="function">slice</span>(<span class="number">1</span>, <span class="number">3</span>)      <span class="comment">// [2,3] - extrait</span>
+
+<span class="comment">// Combiner</span>
+[<span class="number">1</span>,<span class="number">2</span>].<span class="function">concat</span>([<span class="number">3</span>,<span class="number">4</span>]) <span class="comment">// [1,2,3,4]</span>
+[...<span class="number">1</span>,<span class="number">2</span>], ...[<span class="number">3</span>,<span class="number">4</span>]] <span class="comment">// [1,2,3,4] (spread)</span></code></pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- OBJECTS -->
+        <section class="category" data-category="objects">
+            <div class="category-header">
+                <span class="category-icon" style="color: var(--accent-magenta)">🎯</span>
+                <h2 class="category-title">Objets</h2>
+            </div>
+            <div class="code-grid">
+                <div class="code-card">
+                    <div class="code-card-header">
+                        <div class="code-card-title">Création & Accès</div>
+                        <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                    </div>
+                    <div class="code-card-body">
+                        <p class="code-description">Créer et manipuler des objets</p>
+                        <pre><code><span class="comment">// Création littérale</span>
+<span class="keyword">const</span> user = {
+  nom: <span class="string">'Aymeric'</span>,
+  age: <span class="number">25</span>,
+  ville: <span class="string">'Rouen'</span>
+};
+
+<span class="comment">// Accès aux propriétés</span>
+user.nom           <span class="comment">// 'Aymeric' (notation point)</span>
+user[<span class="string">'age'</span>]       <span class="comment">// 25 (notation bracket)</span>
+
+<span class="comment">// Ajout/Modification</span>
+user.email = <span class="string">'a@mail.com'</span>;
+user.age = <span class="number">26</span>;
+
+<span class="comment">// Suppression</span>
+<span class="keyword">delete</span> user.ville;</code></pre>
+                    </div>
+                </div>
+
+                <div class="code-card">
+                    <div class="code-card-header">
+                        <div class="code-card-title">Méthodes d'objets</div>
+                        <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                    </div>
+                    <div class="code-card-body">
+                        <p class="code-description">Fonctions à l'intérieur d'objets</p>
+                        <pre><code><span class="keyword">const</span> user = {
+  nom: <span class="string">'Aymeric'</span>,
+  age: <span class="number">25</span>,
+  
+  <span class="comment">// Méthode (fonction)</span>
+  <span class="function">sePresenter</span>() {
+    <span class="keyword">return</span> <span class="string">`Je suis ${<span class="keyword">this</span>.nom}`</span>;
+  },
+  
+  <span class="comment">// Autre syntaxe</span>
+  <span class="function">vieillir</span>: <span class="keyword">function</span>() {
+    <span class="keyword">this</span>.age++;
+  }
+};
+
+user.<span class="function">sePresenter</span>(); <span class="comment">// "Je suis Aymeric"</span>
+user.<span class="function">vieillir</span>();</code></pre>
+                    </div>
+                </div>
+
+                <div class="code-card">
+                    <div class="code-card-header">
+                        <div class="code-card-title">Object.keys/values/entries</div>
+                        <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                    </div>
+                    <div class="code-card-body">
+                        <p class="code-description">Extraire clés, valeurs ou paires</p>
+                        <pre><code><span class="keyword">const</span> user = {
+  nom: <span class="string">'Aymeric'</span>,
+  age: <span class="number">25</span>,
+  ville: <span class="string">'Rouen'</span>
+};
+
+<span class="comment">// Clés</span>
+Object.<span class="function">keys</span>(user);
+<span class="comment">// ['nom', 'age', 'ville']</span>
+
+<span class="comment">// Valeurs</span>
+Object.<span class="function">values</span>(user);
+<span class="comment">// ['Aymeric', 25, 'Rouen']</span>
+
+<span class="comment">// Paires [clé, valeur]</span>
+Object.<span class="function">entries</span>(user);
+<span class="comment">// [['nom','Aymeric'], ['age',25], ['ville','Rouen']]</span>
+
+<span class="comment">// Itérer</span>
+Object.<span class="function">entries</span>(user).<span class="function">forEach</span>(([key, val]) =&gt; {
+  console.log(<span class="string">`${key}: ${val}`</span>);
+});</code></pre>
+                    </div>
+                </div>
+
+                <div class="code-card">
+                    <div class="code-card-header">
+                        <div class="code-card-title">Destructuring</div>
+                        <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                    </div>
+                    <div class="code-card-body">
+                        <p class="code-description">Extraire rapidement des propriétés</p>
+                        <pre><code><span class="keyword">const</span> user = {
+  nom: <span class="string">'Aymeric'</span>,
+  age: <span class="number">25</span>,
+  ville: <span class="string">'Rouen'</span>
+};
+
+<span class="comment">// Extraction basique</span>
+<span class="keyword">const</span> { nom, age } = user;
+console.log(nom); <span class="comment">// 'Aymeric'</span>
+
+<span class="comment">// Renommer</span>
+<span class="keyword">const</span> { nom: prenom } = user;
+console.log(prenom); <span class="comment">// 'Aymeric'</span>
+
+<span class="comment">// Valeur par défaut</span>
+<span class="keyword">const</span> { pays = <span class="string">'France'</span> } = user;
+
+<span class="comment">// Dans paramètres fonction</span>
+<span class="keyword">function</span> <span class="function">afficher</span>({ nom, age }) {
+  console.log(nom, age);
+}
+<span class="function">afficher</span>(user);</code></pre>
+                    </div>
+                </div>
+
+                <div class="code-card">
+                    <div class="code-card-header">
+                        <div class="code-card-title">Spread & Rest</div>
+                        <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                    </div>
+                    <div class="code-card-body">
+                        <p class="code-description">Opérateur ... pour objets</p>
+                        <pre><code><span class="keyword">const</span> user = { nom: <span class="string">'Bob'</span>, age: <span class="number">25</span> };
+
+<span class="comment">// Spread - copie/fusion</span>
+<span class="keyword">const</span> userCopy = { ...user };
+<span class="keyword">const</span> userPlus = { 
+  ...user, 
+  ville: <span class="string">'Paris'</span>,
+  age: <span class="number">26</span> <span class="comment">// Override</span>
+};
+
+<span class="comment">// Rest - collecter le reste</span>
+<span class="keyword">const</span> { nom, ...reste } = user;
+console.log(reste); <span class="comment">// { age: 25 }</span>
+
+<span class="comment">// Fusionner objets</span>
+<span class="keyword">const</span> obj1 = { a: <span class="number">1</span>, b: <span class="number">2</span> };
+<span class="keyword">const</span> obj2 = { c: <span class="number">3</span>, d: <span class="number">4</span> };
+<span class="keyword">const</span> merged = { ...obj1, ...obj2 };
+<span class="comment">// { a: 1, b: 2, c: 3, d: 4 }</span></code></pre>
+                    </div>
+                </div>
+
+                <div class="code-card">
+                    <div class="code-card-header">
+                        <div class="code-card-title">JSON</div>
+                        <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                    </div>
+                    <div class="code-card-body">
+                        <p class="code-description">Convertir objet ↔ chaîne JSON</p>
+                        <pre><code><span class="keyword">const</span> user = {
+  nom: <span class="string">'Aymeric'</span>,
+  age: <span class="number">25</span>,
+  hobbies: [<span class="string">'moto'</span>, <span class="string">'code'</span>]
+};
+
+<span class="comment">// Objet → String JSON</span>
+<span class="keyword">const</span> json = JSON.<span class="function">stringify</span>(user);
+<span class="comment">// '{"nom":"Aymeric","age":25,"hobbies":["moto","code"]}'</span>
+
+<span class="comment">// String JSON → Objet</span>
+<span class="keyword">const</span> parsed = JSON.<span class="function">parse</span>(json);
+
+<span class="comment">// Avec indentation (pretty print)</span>
+<span class="keyword">const</span> pretty = JSON.<span class="function">stringify</span>(user, <span class="keyword">null</span>, <span class="number">2</span>);
+
+<span class="comment">// ⚠️ JSON ne conserve pas les fonctions</span></code></pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FUNCTIONS -->
+        <section class="category" data-category="functions">
+            <div class="category-header">
+                <span class="category-icon" style="color: var(--accent-cyan)">⚡</span>
+                <h2 class="category-title">Fonctions</h2>
+            </div>
+            <div class="code-grid">
+                <div class="code-card">
+                    <div class="code-card-header">
+                        <div class="code-card-title">Déclarations</div>
+                        <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                    </div>
+                    <div class="code-card-body">
+                        <p class="code-description">3 façons de déclarer des fonctions</p>
+                        <pre><code><span class="comment">// 1. Déclaration classique (hoisted)</span>
+<span class="keyword">function</span> <span class="function">saluer</span>(nom) {
+  <span class="keyword">return</span> <span class="string">`Salut ${nom}!`</span>;
+}
+
+<span class="comment">// 2. Expression de fonction</span>
+<span class="keyword">const</span> <span class="function">saluer</span> = <span class="keyword">function</span>(nom) {
+  <span class="keyword">return</span> <span class="string">`Salut ${nom}!`</span>;
+};
+
+<span class="comment">// 3. Fonction fléchée (arrow) - moderne</span>
+<span class="keyword">const</span> <span class="function">saluer</span> = (nom) =&gt; {
+  <span class="keyword">return</span> <span class="string">`Salut ${nom}!`</span>;
+};
+
+<span class="comment">// Fléchée courte (return implicite)</span>
+<span class="keyword">const</span> <span class="function">saluer</span> = nom =&gt; <span class="string">`Salut ${nom}!`</span>;</code></pre>
+                    </div>
+                </div>
+
+                <div class="code-card">
+                    <div class="code-card-header">
+                        <div class="code-card-title">Paramètres</div>
+                        <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                    </div>
+                    <div class="code-card-body">
+                        <p class="code-description">Valeurs par défaut, rest, destructuring</p>
+                        <pre><code><span class="comment">// Valeurs par défaut</span>
+<span class="keyword">function</span> <span class="function">saluer</span>(nom = <span class="string">'Anonyme'</span>) {
+  <span class="keyword">return</span> <span class="string">`Salut ${nom}!`</span>;
+}
+
+<span class="comment">// Rest parameters (...)</span>
+<span class="keyword">function</span> <span class="function">somme</span>(...nombres) {
+  <span class="keyword">return</span> nombres.<span class="function">reduce</span>((a, b) =&gt; a + b, <span class="number">0</span>);
+}
+<span class="function">somme</span>(<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>, <span class="number">4</span>); <span class="comment">// 10</span>
+
+<span class="comment">// Destructuring</span>
+<span class="keyword">function</span> <span class="function">afficher</span>({ nom, age }) {
+  console.log(nom, age);
+}
+<span class="function">afficher</span>({ nom: <span class="string">'Bob'</span>, age: <span class="number">25</span> });</code></pre>
+                    </div>
+                </div>
+
+                <div class="code-card">
+                    <div class="code-card-header">
+                        <div class="code-card-title">Callback</div>
+                        <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                    </div>
+                    <div class="code-card-body">
+                        <p class="code-description">Fonction passée en argument</p>
+                        <pre><code><span class="comment">// Callback basique</span>
+<span class="keyword">function</span> <span class="function">executerApres</span>(callback) {
+  console.log(<span class="string">'Avant'</span>);
+  <span class="function">callback</span>();
+  console.log(<span class="string">'Après'</span>);
+}
+
+<span class="function">executerApres</span>(() =&gt; {
+  console.log(<span class="string">'Pendant'</span>);
+});
+
+<span class="comment">// Avec méthodes de tableau</span>
+[<span class="number">1</span>,<span class="number">2</span>,<span class="number">3</span>].<span class="function">map</span>(n =&gt; n * <span class="number">2</span>);
+
+<span class="comment">// Event listener</span>
+button.<span class="function">addEventListener</span>(<span class="string">'click'</span>, () =&gt; {
+  console.log(<span class="string">'Cliqué!'</span>);
+});</code></pre>
+                    </div>
+                </div>
+
+                <div class="code-card">
+                    <div class="code-card-header">
+                        <div class="code-card-title">Closures</div>
+                        <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                    </div>
+                    <div class="code-card-body">
+                        <p class="code-description">Fonction qui se souvient de son contexte</p>
+                        <pre><code><span class="comment">// Compteur privé</span>
+<span class="keyword">function</span> <span class="function">creerCompteur</span>() {
+  <span class="keyword">let</span> count = <span class="number">0</span>; <span class="comment">// Variable privée</span>
+  
+  <span class="keyword">return</span> {
+    <span class="function">incrementer</span>: () =&gt; ++count,
+    <span class="function">decrementer</span>: () =&gt; --count,
+    <span class="function">valeur</span>: () =&gt; count
+  };
+}
+
+<span class="keyword">const</span> compteur = <span class="function">creerCompteur</span>();
+compteur.<span class="function">incrementer</span>(); <span class="comment">// 1</span>
+compteur.<span class="function">incrementer</span>(); <span class="comment">// 2</span>
+compteur.<span class="function">valeur</span>();      <span class="comment">// 2</span></code></pre>
+                    </div>
+                </div>
+
+                <div class="code-card">
+                    <div class="code-card-header">
+                        <div class="code-card-title">IIFE</div>
+                        <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                    </div>
+                    <div class="code-card-body">
+                        <p class="code-description">Immediately Invoked Function Expression</p>
+                        <pre><code><span class="comment">// Exécutée immédiatement</span>
+(<span class="keyword">function</span>() {
+  console.log(<span class="string">'Je m\'exécute tout de suite!'</span>);
+})();
+
+<span class="comment">// Avec fléchée</span>
+(() =&gt; {
+  <span class="keyword">const</span> secret = <span class="string">'privé'</span>;
+  console.log(secret);
+})();
+
+<span class="comment">// Utile pour scope isolé</span>
+<span class="keyword">const</span> app = (<span class="keyword">function</span>() {
+  <span class="keyword">let</span> config = {}; <span class="comment">// Privé</span>
+  
+  <span class="keyword">return</span> {
+    <span class="function">init</span>: () =&gt; { <span class="comment">/* ... */</span> }
+  };
+})();</code></pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ASYNC -->
+        <section class="category" data-category="async">
+            <div class="category-header">
+                <span class="category-icon" style="color: var(--accent-yellow)">⏱️</span>
+                <h2 class="category-title">Asynchrone</h2>
+            </div>
+            <div class="code-grid">
+                <div class="code-card">
+                    <div class="code-card-header">
+                        <div class="code-card-title">setTimeout / setInterval</div>
+                        <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                    </div>
+                    <div class="code-card-body">
+                        <p class="code-description">Exécution différée ou répétée</p>
+                        <pre><code><span class="comment">// Exécute après 2 secondes</span>
+<span class="function">setTimeout</span>(() =&gt; {
+  console.log(<span class="string">'2 secondes après'</span>);
+}, <span class="number">2000</span>);
+
+<span class="comment">// Répète toutes les secondes</span>
+<span class="keyword">const</span> interval = <span class="function">setInterval</span>(() =&gt; {
+  console.log(<span class="string">'Tic'</span>);
+}, <span class="number">1000</span>);
+
+<span class="comment">// Arrêter l'intervalle</span>
+<span class="function">clearInterval</span>(interval);
+
+<span class="comment">// Arrêter un timeout</span>
+<span class="keyword">const</span> timer = <span class="function">setTimeout</span>(() =&gt; {}, <span class="number">1000</span>);
+<span class="function">clearTimeout</span>(timer);</code></pre>
+                    </div>
+                </div>
+
+                <div class="code-card">
+                    <div class="code-card-header">
+                        <div class="code-card-title">Promises</div>
+                        <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                    </div>
+                    <div class="code-card-body">
+                        <p class="code-description">Opérations asynchrones</p>
+                        <pre><code><span class="comment">// Créer une Promise</span>
+<span class="keyword">const</span> promesse = <span class="keyword">new</span> Promise((resolve, reject) =&gt; {
+  <span class="keyword">const</span> success = <span class="keyword">true</span>;
+  
+  <span class="keyword">if</span> (success) {
+    <span class="function">resolve</span>(<span class="string">'Succès!'</span>);
+  } <span class="keyword">else</span> {
+    <span class="function">reject</span>(<span class="string">'Erreur!'</span>);
+  }
+});
+
+<span class="comment">// Utiliser .then() .catch()</span>
+promesse
+  .<span class="function">then</span>(resultat =&gt; console.log(resultat))
+  .<span class="function">catch</span>(erreur =&gt; console.error(erreur))
+  .<span class="function">finally</span>(() =&gt; console.log(<span class="string">'Terminé'</span>));</code></pre>
+                    </div>
+                </div>
+
+                <div class="code-card">
+                    <div class="code-card-header">
+                        <div class="code-card-title">async / await</div>
+                        <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                    </div>
+                    <div class="code-card-body">
+                        <p class="code-description">Syntaxe moderne pour promises</p>
+                        <pre><code><span class="comment">// Fonction async retourne une Promise</span>
+<span class="keyword">async function</span> <span class="function">fetchData</span>() {
+  <span class="keyword">try</span> {
+    <span class="keyword">const</span> response = <span class="keyword">await</span> <span class="function">fetch</span>(<span class="string">'https://api.exemple.com'</span>);
+    <span class="keyword">const</span> data = <span class="keyword">await</span> response.<span class="function">json</span>();
+    <span class="keyword">return</span> data;
+  } <span class="keyword">catch</span> (error) {
+    console.error(error);
+  }
+}
+
+<span class="comment">// Appel</span>
+<span class="keyword">const</span> data = <span class="keyword">await</span> <span class="function">fetchData</span>();
+
+<span class="comment">// Ou avec .then()</span>
+<span class="function">fetchData</span>().<span class="function">then</span>(data =&gt; console.log(data));</code></pre>
+                    </div>
+                </div>
+
+                <div class="code-card">
+                    <div class="code-card-header">
+                        <div class="code-card-title">fetch() - API</div>
+                        <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                    </div>
+                    <div class="code-card-body">
+                        <p class="code-description">Faire des requêtes HTTP</p>
+                        <pre><code><span class="comment">// GET simple</span>
+<span class="keyword">const</span> response = <span class="keyword">await</span> <span class="function">fetch</span>(<span class="string">'https://api.com/users'</span>);
+<span class="keyword">const</span> users = <span class="keyword">await</span> response.<span class="function">json</span>();
+
+<span class="comment">// POST avec données</span>
+<span class="keyword">const</span> response = <span class="keyword">await</span> <span class="function">fetch</span>(<span class="string">'https://api.com/users'</span>, {
+  method: <span class="string">'POST'</span>,
+  headers: {
+    <span class="string">'Content-Type'</span>: <span class="string">'application/json'</span>
+  },
+  body: JSON.<span class="function">stringify</span>({
+    nom: <span class="string">'Bob'</span>,
+    age: <span class="number">25</span>
+  })
+});
+
+<span class="comment">// Vérifier statut</span>
+<span class="keyword">if</span> (!response.ok) {
+  <span class="keyword">throw new</span> Error(<span class="string">'Erreur HTTP'</span>);
+}</code></pre>
+                    </div>
+                </div>
+
+                <div class="code-card">
+                    <div class="code-card-header">
+                        <div class="code-card-title">Promise.all / race</div>
+                        <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                    </div>
+                    <div class="code-card-body">
+                        <p class="code-description">Gérer plusieurs promises</p>
+                        <pre><code><span class="comment">// Attendre toutes les promises</span>
+<span class="keyword">const</span> [users, posts, comments] = <span class="keyword">await</span> Promise.<span class="function">all</span>([
+  <span class="function">fetch</span>(<span class="string">'/users'</span>).<span class="function">then</span>(r =&gt; r.<span class="function">json</span>()),
+  <span class="function">fetch</span>(<span class="string">'/posts'</span>).<span class="function">then</span>(r =&gt; r.<span class="function">json</span>()),
+  <span class="function">fetch</span>(<span class="string">'/comments'</span>).<span class="function">then</span>(r =&gt; r.<span class="function">json</span>())
+]);
+
+<span class="comment">// Première qui se termine</span>
+<span class="keyword">const</span> fastest = <span class="keyword">await</span> Promise.<span class="function">race</span>([
+  <span class="function">fetch</span>(<span class="string">'/api1'</span>),
+  <span class="function">fetch</span>(<span class="string">'/api2'</span>)
+]);
+
+<span class="comment">// Toutes (même si erreurs)</span>
+<span class="keyword">const</span> results = <span class="keyword">await</span> Promise.<span class="function">allSettled</span>([
+  <span class="function">fetch</span>(<span class="string">'/api1'</span>),
+  <span class="function">fetch</span>(<span class="string">'/api2'</span>)
+]);</code></pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- DOM -->
+        <section class="category" data-category="dom">
+            <div class="category-header">
+                <span class="category-icon" style="color: var(--accent-green)">🌐</span>
+                <h2 class="category-title">DOM Manipulation</h2>
+            </div>
+            <div class="code-grid">
+                <div class="code-card">
+                    <div class="code-card-header">
+                        <div class="code-card-title">Sélection</div>
+                        <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                    </div>
+                    <div class="code-card-body">
+                        <p class="code-description">Récupérer des éléments du DOM</p>
+                        <pre><code><span class="comment">// Par ID</span>
+<span class="keyword">const</span> el = document.<span class="function">getElementById</span>(<span class="string">'monId'</span>);
+
+<span class="comment">// Par sélecteur CSS (1er)</span>
+<span class="keyword">const</span> el = document.<span class="function">querySelector</span>(<span class="string">'.classe'</span>);
+<span class="keyword">const</span> el = document.<span class="function">querySelector</span>(<span class="string">'#monId'</span>);
+<span class="keyword">const</span> el = document.<span class="function">querySelector</span>(<span class="string">'div &gt; p'</span>);
+
+<span class="comment">// Par sélecteur CSS (tous)</span>
+<span class="keyword">const</span> elements = document.<span class="function">querySelectorAll</span>(<span class="string">'.classe'</span>);
+
+<span class="comment">// Anciennes méthodes</span>
+document.<span class="function">getElementsByClassName</span>(<span class="string">'classe'</span>);
+document.<span class="function">getElementsByTagName</span>(<span class="string">'div'</span>);</code></pre>
+                    </div>
+                </div>
+
+                <div class="code-card">
+                    <div class="code-card-header">
+                        <div class="code-card-title">Modification</div>
+                        <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                    </div>
+                    <div class="code-card-body">
+                        <p class="code-description">Changer le contenu et attributs</p>
+                        <pre><code><span class="keyword">const</span> div = document.<span class="function">querySelector</span>(<span class="string">'div'</span>);
+
+<span class="comment">// Contenu texte</span>
+div.textContent = <span class="string">'Nouveau texte'</span>;
+
+<span class="comment">// Contenu HTML</span>
+div.innerHTML = <span class="string">'&lt;strong&gt;Gras&lt;/strong&gt;'</span>;
+
+<span class="comment">// Attributs</span>
+div.<span class="function">setAttribute</span>(<span class="string">'data-id'</span>, <span class="string">'123'</span>);
+div.<span class="function">getAttribute</span>(<span class="string">'data-id'</span>);
+div.<span class="function">removeAttribute</span>(<span class="string">'data-id'</span>);
+
+<span class="comment">// Raccourci pour certains</span>
+div.id = <span class="string">'nouveauId'</span>;
+div.className = <span class="string">'nouvelle-classe'</span>;</code></pre>
+                    </div>
+                </div>
+
+                <div class="code-card">
+                    <div class="code-card-header">
+                        <div class="code-card-title">Classes CSS</div>
+                        <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                    </div>
+                    <div class="code-card-body">
+                        <p class="code-description">Gérer les classes d'un élément</p>
+                        <pre><code><span class="keyword">const</span> div = document.<span class="function">querySelector</span>(<span class="string">'div'</span>);
+
+<span class="comment">// Ajouter</span>
+div.classList.<span class="function">add</span>(<span class="string">'active'</span>);
+div.classList.<span class="function">add</span>(<span class="string">'classe1'</span>, <span class="string">'classe2'</span>);
+
+<span class="comment">// Retirer</span>
+div.classList.<span class="function">remove</span>(<span class="string">'active'</span>);
+
+<span class="comment">// Toggle (ajoute si absent, retire si présent)</span>
+div.classList.<span class="function">toggle</span>(<span class="string">'active'</span>);
+
+<span class="comment">// Vérifier</span>
+div.classList.<span class="function">contains</span>(<span class="string">'active'</span>); <span class="comment">// true/false</span>
+
+<span class="comment">// Remplacer</span>
+div.classList.<span class="function">replace</span>(<span class="string">'old'</span>, <span class="string">'new'</span>);</code></pre>
+                    </div>
+                </div>
+
+                <div class="code-card">
+                    <div class="code-card-header">
+                        <div class="code-card-title">Styles CSS</div>
+                        <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                    </div>
+                    <div class="code-card-body">
+                        <p class="code-description">Modifier le style inline</p>
+                        <pre><code><span class="keyword">const</span> div = document.<span class="function">querySelector</span>(<span class="string">'div'</span>);
+
+<span class="comment">// Une propriété</span>
+div.style.color = <span class="string">'red'</span>;
+div.style.backgroundColor = <span class="string">'blue'</span>; <span class="comment">// camelCase!</span>
+div.style.fontSize = <span class="string">'20px'</span>;
+
+<span class="comment">// Plusieurs propriétés</span>
+div.style.cssText = <span class="string">`
+  color: red;
+  background: blue;
+  font-size: 20px;
+`</span>;
+
+<span class="comment">// Retirer un style</span>
+div.style.color = <span class="string">''</span>;</code></pre>
+                    </div>
+                </div>
+
+                <div class="code-card">
+                    <div class="code-card-header">
+                        <div class="code-card-title">Créer / Insérer</div>
+                        <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                    </div>
+                    <div class="code-card-body">
+                        <p class="code-description">Créer et ajouter des éléments</p>
+                        <pre><code><span class="comment">// Créer un élément</span>
+<span class="keyword">const</span> div = document.<span class="function">createElement</span>(<span class="string">'div'</span>);
+div.textContent = <span class="string">'Hello'</span>;
+div.classList.<span class="function">add</span>(<span class="string">'ma-classe'</span>);
+
+<span class="comment">// Ajouter à la fin</span>
+parent.<span class="function">appendChild</span>(div);
+
+<span class="comment">// Insérer (plus flexible)</span>
+parent.<span class="function">append</span>(div);          <span class="comment">// Fin</span>
+parent.<span class="function">prepend</span>(div);         <span class="comment">// Début</span>
+element.<span class="function">before</span>(div);         <span class="comment">// Avant</span>
+element.<span class="function">after</span>(div);          <span class="comment">// Après</span>
+
+<span class="comment">// Insérer HTML directement</span>
+parent.<span class="function">insertAdjacentHTML</span>(<span class="string">'beforeend'</span>, <span class="string">'&lt;div&gt;HTML&lt;/div&gt;'</span>);</code></pre>
+                    </div>
+                </div>
+
+                <div class="code-card">
+                    <div class="code-card-header">
+                        <div class="code-card-title">Supprimer</div>
+                        <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                    </div>
+                    <div class="code-card-body">
+                        <p class="code-description">Retirer des éléments du DOM</p>
+                        <pre><code><span class="keyword">const</span> element = document.<span class="function">querySelector</span>(<span class="string">'.a-supprimer'</span>);
+
+<span class="comment">// Méthode moderne</span>
+element.<span class="function">remove</span>();
+
+<span class="comment">// Ancienne méthode</span>
+element.parentNode.<span class="function">removeChild</span>(element);
+
+<span class="comment">// Vider un élément</span>
+parent.innerHTML = <span class="string">''</span>;
+<span class="comment">// ou (plus propre)</span>
+<span class="keyword">while</span> (parent.firstChild) {
+  parent.<span class="function">removeChild</span>(parent.firstChild);
+}</code></pre>
+                    </div>
+                </div>
+
+                <div class="code-card">
+                    <div class="code-card-header">
+                        <div class="code-card-title">Events - Écoute</div>
+                        <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                    </div>
+                    <div class="code-card-body">
+                        <p class="code-description">Écouter les événements utilisateur</p>
+                        <pre><code><span class="keyword">const</span> button = document.<span class="function">querySelector</span>(<span class="string">'button'</span>);
+
+<span class="comment">// Ajouter un écouteur</span>
+button.<span class="function">addEventListener</span>(<span class="string">'click'</span>, (event) =&gt; {
+  console.log(<span class="string">'Cliqué!'</span>);
+  console.log(event.target); <span class="comment">// Élément cliqué</span>
+});
+
+<span class="comment">// Autres événements courants</span>
+element.<span class="function">addEventListener</span>(<span class="string">'mouseover'</span>, fn);
+element.<span class="function">addEventListener</span>(<span class="string">'mouseout'</span>, fn);
+input.<span class="function">addEventListener</span>(<span class="string">'input'</span>, fn);
+input.<span class="function">addEventListener</span>(<span class="string">'change'</span>, fn);
+form.<span class="function">addEventListener</span>(<span class="string">'submit'</span>, fn);
+document.<span class="function">addEventListener</span>(<span class="string">'keydown'</span>, fn);</code></pre>
+                    </div>
+                </div>
+
+                <div class="code-card">
+                    <div class="code-card-header">
+                        <div class="code-card-title">Event Object</div>
+                        <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                    </div>
+                    <div class="code-card-body">
+                        <p class="code-description">Propriétés utiles de l'événement</p>
+                        <pre><code>element.<span class="function">addEventListener</span>(<span class="string">'click'</span>, (e) =&gt; {
+  <span class="comment">// Empêcher comportement par défaut</span>
+  e.<span class="function">preventDefault</span>();
+  
+  <span class="comment">// Arrêter propagation</span>
+  e.<span class="function">stopPropagation</span>();
+  
+  <span class="comment">// Élément ciblé</span>
+  e.target        <span class="comment">// Élément qui a déclenché</span>
+  e.currentTarget <span class="comment">// Élément avec listener</span>
+  
+  <span class="comment">// Position souris</span>
+  e.clientX, e.clientY
+  
+  <span class="comment">// Touches clavier</span>
+  e.key, e.code, e.keyCode
+  
+  <span class="comment">// Modificateurs</span>
+  e.ctrlKey, e.shiftKey, e.altKey
+});</code></pre>
+                    </div>
+                </div>
+
+                <div class="code-card">
+                    <div class="code-card-header">
+                        <div class="code-card-title">Forms</div>
+                        <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                    </div>
+                    <div class="code-card-body">
+                        <p class="code-description">Gérer les formulaires</p>
+                        <pre><code><span class="keyword">const</span> form = document.<span class="function">querySelector</span>(<span class="string">'form'</span>);
+
+form.<span class="function">addEventListener</span>(<span class="string">'submit'</span>, (e) =&gt; {
+  e.<span class="function">preventDefault</span>(); <span class="comment">// Important!</span>
+  
+  <span class="comment">// Récupérer valeurs</span>
+  <span class="keyword">const</span> nom = form.nom.value;
+  <span class="keyword">const</span> email = form.email.value;
+  
+  <span class="comment">// Ou avec FormData</span>
+  <span class="keyword">const</span> formData = <span class="keyword">new</span> FormData(form);
+  <span class="keyword">const</span> data = Object.<span class="function">fromEntries</span>(formData);
+  
+  <span class="comment">// Reset</span>
+  form.<span class="function">reset</span>();
+});</code></pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ADVANCED -->
+        <section class="category" data-category="advanced">
+            <div class="category-header">
+                <span class="category-icon" style="color: var(--accent-magenta)">🚀</span>
+                <h2 class="category-title">Avancé</h2>
+            </div>
+            <div class="code-grid">
+                <div class="code-card">
+                    <div class="code-card-header">
+                        <div class="code-card-title">localStorage</div>
+                        <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                    </div>
+                    <div class="code-card-body">
+                        <p class="code-description">Stockage local dans le navigateur</p>
+                        <pre><code><span class="comment">// Sauvegarder (string uniquement)</span>
+localStorage.<span class="function">setItem</span>(<span class="string">'nom'</span>, <span class="string">'Aymeric'</span>);
+
+<span class="comment">// Récupérer</span>
+<span class="keyword">const</span> nom = localStorage.<span class="function">getItem</span>(<span class="string">'nom'</span>);
+
+<span class="comment">// Supprimer</span>
+localStorage.<span class="function">removeItem</span>(<span class="string">'nom'</span>);
+
+<span class="comment">// Tout effacer</span>
+localStorage.<span class="function">clear</span>();
+
+<span class="comment">// Sauvegarder objet (JSON)</span>
+<span class="keyword">const</span> user = { nom: <span class="string">'Bob'</span>, age: <span class="number">25</span> };
+localStorage.<span class="function">setItem</span>(<span class="string">'user'</span>, JSON.<span class="function">stringify</span>(user));
+
+<span class="comment">// Récupérer objet</span>
+<span class="keyword">const</span> user = JSON.<span class="function">parse</span>(localStorage.<span class="function">getItem</span>(<span class="string">'user'</span>));</code></pre>
+                    </div>
+                </div>
+
+                <div class="code-card">
+                    <div class="code-card-header">
+                        <div class="code-card-title">Classes ES6</div>
+                        <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                    </div>
+                    <div class="code-card-body">
+                        <p class="code-description">Programmation orientée objet</p>
+                        <pre><code><span class="keyword">class</span> Personne {
+  <span class="comment">// Constructeur</span>
+  <span class="function">constructor</span>(nom, age) {
+    <span class="keyword">this</span>.nom = nom;
+    <span class="keyword">this</span>.age = age;
+  }
+  
+  <span class="comment">// Méthode</span>
+  <span class="function">sePresenter</span>() {
+    <span class="keyword">return</span> <span class="string">`Je suis ${<span class="keyword">this</span>.nom}`</span>;
+  }
+  
+  <span class="comment">// Getter</span>
+  <span class="keyword">get</span> <span class="function">majeur</span>() {
+    <span class="keyword">return</span> <span class="keyword">this</span>.age &gt;= <span class="number">18</span>;
+  }
+}
+
+<span class="keyword">const</span> bob = <span class="keyword">new</span> Personne(<span class="string">'Bob'</span>, <span class="number">25</span>);
+bob.<span class="function">sePresenter</span>();</code></pre>
+                    </div>
+                </div>
+
+                <div class="code-card">
+                    <div class="code-card-header">
+                        <div class="code-card-title">Modules ES6</div>
+                        <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                    </div>
+                    <div class="code-card-body">
+                        <p class="code-description">Import / Export entre fichiers</p>
+                        <pre><code><span class="comment">// utils.js - Export nommé</span>
+<span class="keyword">export const</span> <span class="function">add</span> = (a, b) =&gt; a + b;
+<span class="keyword">export const</span> <span class="function">multiply</span> = (a, b) =&gt; a * b;
+
+<span class="comment">// utils.js - Export par défaut</span>
+<span class="keyword">export default function</span> <span class="function">subtract</span>(a, b) {
+  <span class="keyword">return</span> a - b;
+}
+
+<span class="comment">// main.js - Import</span>
+<span class="keyword">import</span> subtract, { add, multiply } <span class="keyword">from</span> <span class="string">'./utils.js'</span>;
+<span class="keyword">import</span> * <span class="keyword">as</span> utils <span class="keyword">from</span> <span class="string">'./utils.js'</span>; <span class="comment">// Tout</span>
+
+<span class="comment">// HTML</span>
+&lt;script type=<span class="string">"module"</span> src=<span class="string">"main.js"</span>&gt;&lt;/script&gt;</code></pre>
+                    </div>
+                </div>
+
+                <div class="code-card">
+                    <div class="code-card-header">
+                        <div class="code-card-title">Optional Chaining</div>
+                        <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                    </div>
+                    <div class="code-card-body">
+                        <p class="code-description">Accès sécurisé aux propriétés</p>
+                        <pre><code><span class="keyword">const</span> user = {
+  nom: <span class="string">'Bob'</span>,
+  adresse: {
+    ville: <span class="string">'Paris'</span>
+  }
+};
+
+<span class="comment">// Ancien (erreur si undefined)</span>
+<span class="keyword">const</span> rue = user.adresse.rue; <span class="comment">// undefined OK</span>
+<span class="keyword">const</span> code = user.contact.tel; <span class="comment">// ❌ ERREUR</span>
+
+<span class="comment">// Avec optional chaining (?.) - pas d'erreur</span>
+<span class="keyword">const</span> code = user.contact?.tel; <span class="comment">// undefined</span>
+<span class="keyword">const</span> premier = users?.[<span class="number">0</span>]?.nom;
+<span class="keyword">const</span> result = user.<span class="function">method</span>?.();</code></pre>
+                    </div>
+                </div>
+
+                <div class="code-card">
+                    <div class="code-card-header">
+                        <div class="code-card-title">Nullish Coalescing</div>
+                        <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                    </div>
+                    <div class="code-card-body">
+                        <p class="code-description">Valeur par défaut améliorée</p>
+                        <pre><code><span class="comment">// || retourne la première valeur truthy</span>
+<span class="keyword">const</span> count = <span class="number">0</span>;
+<span class="keyword">const</span> val1 = count || <span class="number">10</span>; <span class="comment">// 10 (0 est falsy)</span>
+
+<span class="comment">// ?? retourne si null/undefined uniquement</span>
+<span class="keyword">const</span> val2 = count ?? <span class="number">10</span>; <span class="comment">// 0 (0 n'est pas null)</span>
+
+<span class="keyword">const</span> name = <span class="string">''</span>;
+<span class="keyword">const</span> display1 = name || <span class="string">'Anonyme'</span>;  <span class="comment">// 'Anonyme'</span>
+<span class="keyword">const</span> display2 = name ?? <span class="string">'Anonyme'</span>;  <span class="comment">// '' (string vide OK)</span></code></pre>
+                    </div>
+                </div>
+
+                <div class="code-card">
+                    <div class="code-card-header">
+                        <div class="code-card-title">Try / Catch</div>
+                        <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                    </div>
+                    <div class="code-card-body">
+                        <p class="code-description">Gestion des erreurs</p>
+                        <pre><code><span class="keyword">try</span> {
+  <span class="comment">// Code qui peut planter</span>
+  <span class="keyword">const</span> data = JSON.<span class="function">parse</span>(jsonString);
+  <span class="function">riskyFunction</span>();
+  
+} <span class="keyword">catch</span> (error) {
+  <span class="comment">// Gestion de l'erreur</span>
+  console.error(<span class="string">'Erreur:'</span>, error.message);
+  
+} <span class="keyword">finally</span> {
+  <span class="comment">// Toujours exécuté</span>
+  console.log(<span class="string">'Terminé'</span>);
+}
+
+<span class="comment">// Lancer une erreur</span>
+<span class="keyword">throw new</span> Error(<span class="string">'Message d\'erreur'</span>);</code></pre>
+                    </div>
+                </div>
+
+                <div class="code-card">
+                    <div class="code-card-header">
+                        <div class="code-card-title">RegEx</div>
+                        <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                    </div>
+                    <div class="code-card-body">
+                        <p class="code-description">Expressions régulières basiques</p>
+                        <pre><code><span class="comment">// Créer une regex</span>
+<span class="keyword">const</span> regex = /hello/i; <span class="comment">// i = insensible casse</span>
+<span class="keyword">const</span> regex = <span class="keyword">new</span> RegExp(<span class="string">'hello'</span>, <span class="string">'i'</span>);
+
+<span class="comment">// Test</span>
+regex.<span class="function">test</span>(<span class="string">'Hello world'</span>); <span class="comment">// true</span>
+
+<span class="comment">// Match</span>
+<span class="string">'Hello'</span>.<span class="function">match</span>(/h/i); <span class="comment">// ['H']</span>
+
+<span class="comment">// Replace</span>
+<span class="string">'Hello'</span>.<span class="function">replace</span>(/hello/i, <span class="string">'Hi'</span>); <span class="comment">// 'Hi'</span>
+
+<span class="comment">// Patterns courants</span>
+/\d+/       <span class="comment">// Chiffres</span>
+/[a-z]/     <span class="comment">// Lettres minuscules</span>
+/\w+/       <span class="comment">// Mot (lettres + chiffres)</span>
+/^start/    <span class="comment">// Commence par</span>
+/end$/      <span class="comment">// Termine par</span></code></pre>
+                    </div>
+                </div>
+
+                <div class="code-card">
+                    <div class="code-card-header">
+                        <div class="code-card-title">Map & Set</div>
+                        <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                    </div>
+                    <div class="code-card-body">
+                        <p class="code-description">Collections avancées</p>
+                        <pre><code><span class="comment">// Map - clé/valeur amélioré</span>
+<span class="keyword">const</span> map = <span class="keyword">new</span> Map();
+map.<span class="function">set</span>(<span class="string">'nom'</span>, <span class="string">'Bob'</span>);
+map.<span class="function">set</span>(<span class="number">1</span>, <span class="string">'un'</span>); <span class="comment">// Clé peut être n'importe quoi</span>
+map.<span class="function">get</span>(<span class="string">'nom'</span>); <span class="comment">// 'Bob'</span>
+map.<span class="function">has</span>(<span class="string">'nom'</span>); <span class="comment">// true</span>
+map.<span class="function">delete</span>(<span class="string">'nom'</span>);
+map.size; <span class="comment">// 1</span>
+
+<span class="comment">// Set - valeurs uniques</span>
+<span class="keyword">const</span> set = <span class="keyword">new</span> Set([<span class="number">1</span>, <span class="number">2</span>, <span class="number">2</span>, <span class="number">3</span>]);
+console.log(set); <span class="comment">// Set { 1, 2, 3 }</span>
+set.<span class="function">add</span>(<span class="number">4</span>);
+set.<span class="function">has</span>(<span class="number">2</span>); <span class="comment">// true</span>
+set.<span class="function">delete</span>(<span class="number">2</span>);</code></pre>
+                    </div>
+                </div>
+
+                <div class="code-card">
+                    <div class="code-card-header">
+                        <div class="code-card-title">Debounce & Throttle</div>
+                        <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                    </div>
+                    <div class="code-card-body">
+                        <p class="code-description">Limiter les appels trop fréquents</p>
+                        <p class="advanced-extra">Cas réel : filtrer une liste sur `input`, gérer un `scroll`, ou appeler une API seulement quand l'utilisateur s'arrête.</p>
+                        <pre><code>// Debounce : attend “silence” avant d'exécuter
+function debounce(fn, wait = 300) {
+  let t;
+  return (...args) => {
+    clearTimeout(t);
+    t = setTimeout(() => fn(...args), wait);
+  };
+}
+
+// Throttle : au plus une exécution toutes les “intervalle”
+function throttle(fn, interval = 300) {
+  let last = 0;
+  return (...args) => {
+    const now = Date.now();
+    if (now - last >= interval) {
+      last = now;
+      fn(...args);
+    }
+  };
+}</code></pre>
+                        <div class="try-it">
+                            <div class="try-it-title">💡 Essaie : debounce sur `input`</div>
+                            <input id="debounceInput" type="text" value="Tape ici, puis stop...">
+                            <input id="debounceDelayInput" type="number" value="400" min="0" step="50">
+                            <button onclick="resetDebounceDemo()">Reset</button>
+                            <div class="try-it-result" id="debounceResult"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="code-card">
+                    <div class="code-card-header">
+                        <div class="code-card-title">Regex (Try it)</div>
+                        <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                    </div>
+                    <div class="code-card-body">
+                        <p class="code-description">Matcher / extraire avec RegExp</p>
+                        <p class="advanced-extra">Cas réel : valider un format (email, tel), extraire des noms depuis du texte, repérer des motifs dans des logs.</p>
+                        <pre><code>// Exemple : extraire les mots entre crochets
+const regex = /\\[(.*?)\\]/g;
+const text = "Logs: [error] [warning]";
+
+const matches = [...text.matchAll(regex)].map(m => m[1]);
+console.log(matches); // ["error", "warning"]</code></pre>
+
+                        <div class="try-it">
+                            <div class="try-it-title">💡 Essaie :</div>
+                            <input id="regexText" type="text" value="Le chat est noir. Le chien est blanc.">
+                            <input id="regexPattern" type="text" value="(chat|chien)">
+                            <input id="regexFlags" type="text" value="gi" placeholder="flags (ex: gi)">
+                            <button onclick="tryRegex()">Tester la regex</button>
+                            <div class="try-it-result" id="regexResult"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="code-card">
+                    <div class="code-card-header">
+                        <div class="code-card-title">Promise.all (simulation)</div>
+                        <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                    </div>
+                    <div class="code-card-body">
+                        <p class="code-description">Comprendre la différence avec l'échec</p>
+                        <p class="advanced-extra">Cas réel : charger plusieurs ressources (users, posts, config) et gérer le cas où une requête échoue.</p>
+                        <pre><code>// Promise.all : rejette dès la première erreur
+const p1 = fetch("/users").then(r => r.json());
+const p2 = fetch("/posts").then(r => r.json());
+
+const all = Promise.all([p1, p2]);</code></pre>
+
+                        <div class="try-it">
+                            <div class="try-it-title">💡 Essaie :</div>
+                            <input id="promiseDelays" type="text" value="200,500,350" placeholder="ex: 200,500,350">
+                            <input id="promiseFailIndex" type="text" value="1" placeholder="index à faire échouer (0..n-1) ou -1">
+                            <button onclick="tryPromiseAllSim()">Lancer Promise.all</button>
+                            <div class="try-it-result" id="promiseAllResult"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="code-card">
+                    <div class="code-card-header">
+                        <div class="code-card-title">structuredClone vs JSON</div>
+                        <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                    </div>
+                    <div class="code-card-body">
+                        <p class="code-description">Clone profond plus fiable</p>
+                        <p class="advanced-extra">Cas réel : copier un state (ex. Redux), cloner un objet sans casser les dates/typed arrays.</p>
+                        <pre><code>// JSON.parse/stringify : perd Date, Map, Set, fonctions…
+const copy1 = JSON.parse(JSON.stringify(obj));
+
+// structuredClone : clone mieux (selon support navigateur)
+const copy2 = structuredClone(obj);</code></pre>
+                    </div>
+                </div>
+
+                <div class="code-card">
+                    <div class="code-card-header">
+                        <div class="code-card-title">Async pool (concurrence)</div>
+                        <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                    </div>
+                    <div class="code-card-body">
+                        <p class="code-description">Limiter le nombre de tâches simultanées</p>
+                        <p class="advanced-extra">Cas réel : appeler une API sur 100 ids sans saturer le réseau (concurrence contrôlée).</p>
+                        <pre><code>async function asyncPool(poolLimit, array, iteratorFn) {
+  const ret = [];
+  const executing = [];
+
+  for (const item of array) {
+    const p = Promise.resolve().then(() => iteratorFn(item));
+    ret.push(p);
+
+    if (poolLimit <= array.length) {
+      const e = p.then(() => executing.splice(executing.indexOf(e), 1));
+      executing.push(e);
+      if (executing.length >= poolLimit) {
+        await Promise.race(executing);
+      }
+    }
+  }
+  return Promise.all(ret);
+}</code></pre>
+                        <div class="try-it">
+                            <div class="try-it-title">💡 Essaie : asyncPool</div>
+                            <input id="poolTasks" type="number" min="1" value="8">
+                            <input id="poolLimit" type="number" min="1" value="3">
+                            <input id="poolMinDelay" type="number" min="0" value="120">
+                            <input id="poolMaxDelay" type="number" min="0" value="650">
+                            <button onclick="tryAsyncPoolSim()">Lancer la simulation</button>
+                            <div class="try-it-result" id="asyncPoolResult"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="code-card">
+                    <div class="code-card-header">
+                        <div class="code-card-title">Atelier JS (écrire + exécuter)</div>
+                        <button class="copy-btn" onclick="copyCode(this)">Copier</button>
+                    </div>
+                    <div class="code-card-body">
+                        <p class="code-description">Ecris du JS pour créer des fonctions sur toutes les cartes du cheat sheet</p>
+                        <p class="advanced-extra">
+                            L’API te donne `api.cards` (titres + code) et quelques helpers. Tu peux filtrer, transformer, compter, etc.
+                        </p>
+
+                        <div class="try-it">
+                            <div class="try-it-title">💡 Essaie :</div>
+                            <textarea id="jsLabCode">// Exemples : manipule les cartes sans exécuter leur code
+// api.cards = [{ title, category, description, code }]
+
+const advanced = api.cards.filter(c => c.category === 'advanced');
+const count = advanced.length;
+
+console.log('Cartes advanced :', count);
+
+// Cherche un mot dans le code
+const hasMap = api.cards.filter(c => c.code.toLowerCase().includes('map('));
+return { count, hasMapTitles: hasMap.map(c => c.title).slice(0, 5) };</textarea>
+
+                            <div class="js-lab-actions">
+                                <button onclick="runJsLab()">Exécuter</button>
+                                <button onclick="clearJsLab()">Effacer</button>
+                            </div>
+                            <div class="try-it-result" id="jsLabResult"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            <p>🚀 JS Cheat Sheet • Créé avec 💙 pour les dev pressés • © 2026</p>
+            <p>Utilise Ctrl+F pour rechercher rapidement • Clique "Copier" pour copier le code</p>
+        </footer>
+    </div>
+
+    <script>
+        // Filter by category
+        let currentCategory = 'all';
+
+        function filterCategory(category) {
+            currentCategory = category;
+            const categories = document.querySelectorAll('.category');
+            const buttons = document.querySelectorAll('.nav-btn');
+
+            // Update buttons
+            buttons.forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.category === category);
+            });
+
+            // Show/hide categories
+            categories.forEach(cat => {
+                const catName = cat.dataset.category;
+                if (category === 'all' || catName === category) {
+                    cat.classList.remove('hidden');
+                } else {
+                    cat.classList.add('hidden');
+                }
+            });
+        }
+
+        // Search functionality
+        const searchInput = document.getElementById('searchInput');
+        searchInput.addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase();
+            const cards = document.querySelectorAll('.code-card');
+
+            if (query === '') {
+                // Reset to category view
+                cards.forEach(card => {
+                    card.style.display = '';
+                });
+                filterCategory(currentCategory);
+                return;
+            }
+
+            // Show all categories
+            document.querySelectorAll('.category').forEach(cat => {
+                cat.classList.remove('hidden');
+            });
+
+            // Filter cards
+            cards.forEach(card => {
+                const title = card.querySelector('.code-card-title').textContent.toLowerCase();
+                const description = card.querySelector('.code-description').textContent.toLowerCase();
+                const code = card.querySelector('pre').textContent.toLowerCase();
+
+                if (title.includes(query) || description.includes(query) || code.includes(query)) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        });
+
+        // Copy code functionality
+        function copyCode(button) {
+            const card = button.closest('.code-card');
+            const code = card.querySelector('pre').textContent;
+
+            navigator.clipboard.writeText(code).then(() => {
+                const originalText = button.textContent;
+                button.textContent = '✓ Copié!';
+                button.style.background = 'var(--accent-green)';
+                button.style.color = 'var(--bg-primary)';
+                button.style.borderColor = 'var(--accent-green)';
+
+                setTimeout(() => {
+                    button.textContent = originalText;
+                    button.style.background = 'transparent';
+                    button.style.color = 'var(--accent-cyan)';
+                    button.style.borderColor = 'var(--accent-cyan)';
+                }, 2000);
+            });
+        }
+
+        // Try it - map() demo
+        function tryMap() {
+            const input = document.getElementById('mapInput').value;
+            const numbers = input.split(',').map(n => parseFloat(n.trim()));
+            const doubled = numbers.map(n => n * 2);
+            
+            document.getElementById('mapResult').innerHTML = `
+                <strong>Original:</strong> [${numbers.join(', ')}]<br>
+                <strong>Doublé:</strong> [${doubled.join(', ')}]
+            `;
+        }
+
+        // Advanced mode toggle (affiche/masque “cas réels”)
+        const advancedModeToggle = document.getElementById('advancedModeToggle');
+        if (advancedModeToggle) {
+            const apply = () => {
+                document.body.classList.toggle('advanced-mode-off', !advancedModeToggle.checked);
+            };
+            advancedModeToggle.addEventListener('change', apply);
+            apply();
+        }
+
+        // Try it - RegExp demo
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, (ch) => {
+                switch (ch) {
+                    case '&': return '&amp;';
+                    case '<': return '&lt;';
+                    case '>': return '&gt;';
+                    case '"': return '&quot;';
+                    case "'": return '&#39;';
+                    default: return ch;
+                }
+            });
+        }
+
+        function tryRegex() {
+            const text = document.getElementById('regexText').value;
+            const pattern = document.getElementById('regexPattern').value;
+            const flagsInput = document.getElementById('regexFlags').value || '';
+
+            const resultEl = document.getElementById('regexResult');
+            resultEl.textContent = '...';
+
+            try {
+                // matchAll() itère mieux avec le flag global (g)
+                let flags = flagsInput;
+                if (!flags.includes('g')) flags += 'g';
+
+                const re = new RegExp(pattern, flags);
+                const matches = [...text.matchAll(re)].map(m => ({
+                    match: m[0],
+                    index: m.index,
+                    groups: m.groups ? m.groups : undefined
+                }));
+
+                resultEl.innerHTML = `
+                    <strong>Pattern :</strong> <code>${escapeHtml(pattern)}</code><br>
+                    <strong>Flags :</strong> <code>${escapeHtml(flags)}</code><br>
+                    <strong>Match(s) :</strong> ${matches.length}<br>
+                `;
+                const pre = document.createElement('pre');
+                pre.style.marginTop = '10px';
+                pre.style.whiteSpace = 'pre-wrap';
+                pre.textContent = JSON.stringify(matches, null, 2);
+                resultEl.appendChild(pre);
+            } catch (err) {
+                resultEl.innerHTML = `<span style="color: var(--accent-magenta); font-weight: 700;">Erreur regex :</span> ${escapeHtml(err.message)}`;
+            }
+        }
+
+        // Try it - Promise.all simulation (sans réseau)
+        async function tryPromiseAllSim() {
+            const delaysRaw = document.getElementById('promiseDelays').value;
+            const failIndexRaw = document.getElementById('promiseFailIndex').value;
+            const resultEl = document.getElementById('promiseAllResult');
+
+            const delays = delaysRaw.split(',').map(s => parseInt(s.trim(), 10)).filter(n => Number.isFinite(n));
+            const failIndex = parseInt(failIndexRaw, 10);
+
+            if (delays.length === 0) {
+                resultEl.innerHTML = `<span style="color: var(--accent-magenta); font-weight: 700;">Erreur :</span> Delays invalides.`;
+                return;
+            }
+
+            if (!Number.isFinite(failIndex)) {
+                resultEl.innerHTML = `<span style="color: var(--accent-magenta); font-weight: 700;">Erreur :</span> Index invalide.`;
+                return;
+            }
+
+            resultEl.textContent = '...';
+
+            const promises = delays.map((d, i) => new Promise((resolve, reject) => {
+                setTimeout(() => {
+                    if (i === failIndex) {
+                        reject(new Error(`Tâche ${i} échoue (délai ${d}ms)`));
+                    } else {
+                        resolve(`Tâche ${i} OK (délai ${d}ms)`);
+                    }
+                }, d);
+            }));
+
+            try {
+                const settled = await Promise.allSettled(promises);
+                const allOutput = await Promise.all(promises);
+
+                resultEl.innerHTML = `<strong>Promise.allSettled :</strong><br>`;
+                const pre1 = document.createElement('pre');
+                pre1.style.marginTop = '10px';
+                pre1.style.whiteSpace = 'pre-wrap';
+                pre1.textContent = JSON.stringify(settled, null, 2);
+                resultEl.appendChild(pre1);
+
+                const label = document.createElement('div');
+                label.innerHTML = `<strong style="display:block; margin-top:14px;">Promise.all :</strong> OK`;
+                resultEl.appendChild(label);
+
+                const pre2 = document.createElement('pre');
+                pre2.style.marginTop = '10px';
+                pre2.style.whiteSpace = 'pre-wrap';
+                pre2.textContent = JSON.stringify(allOutput, null, 2);
+                resultEl.appendChild(pre2);
+            } catch (err) {
+                const settled = await Promise.allSettled(promises);
+                resultEl.innerHTML = `<strong>Promise.allSettled :</strong><br>`;
+                const pre1 = document.createElement('pre');
+                pre1.style.marginTop = '10px';
+                pre1.style.whiteSpace = 'pre-wrap';
+                pre1.textContent = JSON.stringify(settled, null, 2);
+                resultEl.appendChild(pre1);
+
+                const label = document.createElement('div');
+                label.innerHTML = `<strong style="display:block; margin-top:14px;">Promise.all :</strong> <span style="color: var(--accent-magenta); font-weight: 700;">REJET</span><br>`;
+                resultEl.appendChild(label);
+
+                const pre2 = document.createElement('pre');
+                pre2.style.marginTop = '10px';
+                pre2.style.whiteSpace = 'pre-wrap';
+                pre2.textContent = err.message;
+                resultEl.appendChild(pre2);
+            }
+        }
+
+        // Try it - Debounce demo
+        function debounceRuntime(fn, getWait) {
+            let t;
+            return (...args) => {
+                clearTimeout(t);
+                const wait = Number(getWait());
+                t = setTimeout(() => fn(...args), Number.isFinite(wait) ? wait : 300);
+            };
+        }
+
+        let debounceDemoToken = 0;
+        let debounceImmediateCalls = 0;
+        let debounceCalls = 0;
+        let debounceHandler = null;
+
+        function resetDebounceDemo() {
+            debounceDemoToken++;
+            debounceImmediateCalls = 0;
+            debounceCalls = 0;
+
+            const resultEl = document.getElementById('debounceResult');
+            if (resultEl) {
+                resultEl.textContent = `Immédiat: 0 | Debounced: 0`;
+            }
+        }
+
+        (function initDebounceDemo() {
+            const inputEl = document.getElementById('debounceInput');
+            const delayEl = document.getElementById('debounceDelayInput');
+            const resultEl = document.getElementById('debounceResult');
+            if (!inputEl || !delayEl || !resultEl) return;
+
+            const getWait = () => delayEl.value;
+
+            debounceHandler = debounceRuntime((value, token) => {
+                if (token !== debounceDemoToken) return; // ignore un ancien timer après reset
+                debounceCalls++;
+                resultEl.textContent =
+                    `Immédiat: ${debounceImmediateCalls} | Debounced: ${debounceCalls}\nDernière valeur debounced: ${value}`;
+            }, getWait);
+
+            inputEl.addEventListener('input', () => {
+                debounceImmediateCalls++;
+                // On montre immédiatement le compteur (sans attendre le debounce)
+                resultEl.textContent = `Immédiat: ${debounceImmediateCalls} | Debounced: ${debounceCalls}`;
+                debounceHandler(inputEl.value, debounceDemoToken);
+            });
+
+            resetDebounceDemo();
+        })();
+
+        // Try it - asyncPool simulation
+        async function tryAsyncPoolSim() {
+            const tasksCountEl = document.getElementById('poolTasks');
+            const poolLimitEl = document.getElementById('poolLimit');
+            const minDelayEl = document.getElementById('poolMinDelay');
+            const maxDelayEl = document.getElementById('poolMaxDelay');
+            const resultEl = document.getElementById('asyncPoolResult');
+
+            if (!tasksCountEl || !poolLimitEl || !minDelayEl || !maxDelayEl || !resultEl) return;
+
+            const tasksCount = parseInt(tasksCountEl.value, 10);
+            const poolLimit = parseInt(poolLimitEl.value, 10);
+            const minDelay = parseInt(minDelayEl.value, 10);
+            const maxDelay = parseInt(maxDelayEl.value, 10);
+
+            if (![tasksCount, poolLimit, minDelay, maxDelay].every(Number.isFinite) || tasksCount < 1 || poolLimit < 1) {
+                resultEl.textContent = 'Erreur : valeurs invalides (tasks/poolLimit/minDelay/maxDelay).';
+                return;
+            }
+            if (minDelay > maxDelay) {
+                resultEl.textContent = 'Erreur : minDelay > maxDelay.';
+                return;
+            }
+
+            resultEl.textContent = 'Simulation en cours...';
+
+            async function asyncPool(poolLimitInner, array, iteratorFn) {
+                const ret = [];
+                const executing = [];
+
+                for (const item of array) {
+                    const p = Promise.resolve().then(() => iteratorFn(item));
+                    ret.push(p);
+
+                    if (poolLimitInner <= array.length) {
+                        const e = p.finally(() => {
+                            const idx = executing.indexOf(e);
+                            if (idx >= 0) executing.splice(idx, 1);
+                        });
+                        executing.push(e);
+                        if (executing.length >= poolLimitInner) {
+                            await Promise.race(executing);
+                        }
+                    }
+                }
+
+                return Promise.all(ret);
+            }
+
+            const tasks = Array.from({ length: tasksCount }, (_, i) => i);
+            const doneInOrder = [];
+
+            const rndDelay = () => {
+                const a = minDelay;
+                const b = maxDelay;
+                return a + Math.floor(Math.random() * (b - a + 1));
+            };
+
+            const results = await asyncPool(poolLimit, tasks, async (id) => {
+                const delay = rndDelay();
+                await new Promise(resolve => setTimeout(resolve, delay));
+                doneInOrder.push({ id, delay });
+                return { id, delay };
+            });
+
+            const completionLines = doneInOrder.map((x, idx) => `${idx + 1}. tâche ${x.id} terminée (${x.delay}ms)`).join('\n');
+
+            resultEl.textContent =
+                `Ordre de terminaison (max concurrence = ${poolLimit})\n${completionLines}\n\nRésultats (dans l’ordre des tâches)\n${JSON.stringify(results, null, 2)}`;
+        }
+
+        // --- JS Lab: exécute du code utilisateur sur les cartes du cheat sheet ---
+        function getCardsForLab() {
+            const categories = document.querySelectorAll('.category[data-category]');
+            const cards = [];
+
+            categories.forEach(cat => {
+                const category = cat.dataset.category;
+                const cardEls = cat.querySelectorAll('.code-card');
+                cardEls.forEach(cardEl => {
+                    const titleEl = cardEl.querySelector('.code-card-title');
+                    const descEl = cardEl.querySelector('.code-description');
+                    const preEl = cardEl.querySelector('pre');
+
+                    const title = titleEl ? titleEl.textContent.trim() : '(Sans titre)';
+                    const description = descEl ? descEl.textContent.trim() : '';
+                    const code = preEl ? preEl.textContent : '';
+
+                    cards.push({ title, category, description, code, element: cardEl });
+                });
+            });
+
+            return cards;
+        }
+
+        function clearJsLab() {
+            const out = document.getElementById('jsLabResult');
+            if (out) out.textContent = '';
+        }
+
+        async function runJsLab() {
+            const codeEl = document.getElementById('jsLabCode');
+            const outEl = document.getElementById('jsLabResult');
+            if (!codeEl || !outEl) return;
+
+            outEl.textContent = 'Exécution...';
+
+            const api = {
+                cards: getCardsForLab(),
+                findCards: (predicate) => getCardsForLab().filter(predicate),
+                search: (query) => {
+                    const q = String(query).toLowerCase();
+                    return getCardsForLab().filter(c =>
+                        c.title.toLowerCase().includes(q) ||
+                        c.description.toLowerCase().includes(q) ||
+                        (c.code || '').toLowerCase().includes(q)
+                    );
+                }
+            };
+
+            const lines = [];
+            const labConsole = {
+                log: (...args) => lines.push(args.map(a => (typeof a === 'string' ? a : JSON.stringify(a))).join(' ')),
+                error: (...args) => lines.push(`Erreur: ${args.map(a => (typeof a === 'string' ? a : JSON.stringify(a))).join(' ')}`)
+            };
+
+            try {
+                // Permet à l'utilisateur d'utiliser `return ...` dans le textarea.
+                const wrapped = new Function('api', 'console', `"use strict";\n${codeEl.value}\n`);
+
+                let result = wrapped(api, labConsole);
+                if (result && typeof result.then === 'function') {
+                    result = await result;
+                }
+
+                const suffix = (result === undefined) ? '' : `\nRésultat:\n${typeof result === 'string' ? result : JSON.stringify(result, null, 2)}`;
+                const logsText = lines.length ? lines.join('\n') : '(aucun log)';
+                outEl.textContent = `Logs:\n${logsText}${suffix}`;
+            } catch (err) {
+                const msg = err && err.message ? err.message : String(err);
+                outEl.textContent = `Erreur d’exécution: ${msg}`;
+            }
+        }
+    </script>
+</body>
+</html>
